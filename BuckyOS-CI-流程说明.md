@@ -1,3 +1,7 @@
+## CI 目标 
+自动构建（版本号为 {主版本号}-build250326，后面是6位日期） -> 自动测试通过 -> CI完成。
+如果没有手工干预，每天北京时间0点会发布上一个未发布的包到nightly-channel，订阅该channel的用户会得到新版本更新。
+
 ## 目标平台
 ### Package目标平台
 - x86_64 windows
@@ -16,7 +20,9 @@
 
 
 由于inno和nsis都不支持aarch64平台，考虑使用msi作为windows安装包
-GPT推荐了 微软的官方WiX Toolset来制作安装包，我们的安装包的UI不会很复杂，就是几个选项。配置复杂度放到我们自己的初始化向导里。
+
+`GPT推荐了 微软的官方WiX Toolset来制作安装包`，我们的安装包的UI不会很复杂，就是几个选项。配置复杂度放到我们自己的初始化向导里。
+
 目前使用whitebox packaging制作dmg安装包，但还没有支持的action，考虑自制action或换用其他的dmg制作工具
 ## CI整体步骤
 以下步骤除非特别标注，都会在github action容器内进行
@@ -28,25 +34,38 @@ GPT推荐了 微软的官方WiX Toolset来制作安装包，我们的安装包�
 
 编译完成后提交{os}-{arch}-{version}的artifact，共6个
 ### 上传
-此处使用buckyos.ai的身份，将编译后的二进制分别打成buckyos package，上传到buckyos.ai的OOD上
+此处使用buckyos.ai的身份，将编译后的二进制分别打成buckyos pkg，上传到buckyos.ai的OOD上 (问题：打包的过程不应该自动上传，而是在CI测试通过后走自动发布到nightly的逻辑）
 
-在6个x86_64 linux容器上，执行以下步骤：
+在6个构建容器上，执行以下步骤：
 1. 下载{os}-{arch}-{version}的artifact
 2. 从OOD上下载与OOD版本一致的linux-amd64-bucky-cli工具
 3. 准备好buckyos.ai的身份
 4. 根据新的version，准备好对应包的pkg_meta.json文件
 5. 调用buckycli pack_pkg命令，打包app
-6. 调用buckycli pub_pkg命令，上传app到OOD
+~~6. 调用buckycli pub_pkg命令，上传app到OOD~~
+
+
 
 ### 制作安装包
+
+制作安装包依赖一个固定的，收集了所有服务的已打包pkg的目录(rootfs with pkg?)
+
 本步骤与上传步骤相互独立
 由于安装包是平台相关的，在以下三个平台上
-- x64_64 windows：打出x86_64的安装包
+- x64_64 windows：打出x86_64的安装包 （包括aarch64?）
 - x86_64 linux：打出x86_64和aarch64的deb
 - aarch64 macos: 打出aarch64和x86_64的dmg
 执行以下步骤：
 1. 下载{os}-{arch}-{version}的artifact
 2. 从OOD上下载当前最新的meta db文件到本地
-3. 从OOD上下载对应平台的bucky-cli工具
-4. "安装"当前编译出的最新app版本到本地的meta db文件内
-5. 调用各个平台的安装包制作工具，制作对应的安装包
+3. 从OOD上下载对应平台的bucky-cli工具（这个rootfs里有，按道理是兼容的）
+4. 添加当前编译出的最新pkg的pkg_meta到本地的meta db
+5. 构造正确的 /bin 目录，要用bucky-cli工具基于已经添加信息的meta-db进行本地安装 （此时得到了目标rootfs）
+6. 调用各个平台的安装包制作工具，制作对应的安装包
+
+### 发布到nightly-channel
+1. 更新安装包到buckyos.ai ood的/opt/www 目录
+2. 基于待发布版本的rootfs with pkg 目录 ，发布所有的pkg到buckyos.ai's repo-server
+3. 发布后进行必要的测试。要注意的是考虑到循环依赖问题，buckyos.ai的repo-server不使用自动更新，如果有需要应手动更新相关服务的版本。
+
+
