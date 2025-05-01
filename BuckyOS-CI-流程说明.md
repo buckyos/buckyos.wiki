@@ -28,23 +28,15 @@
 以下步骤除非特别标注，都会在github action容器内进行
 ### 编译
 在以下平台上进行编译：
-- x64_64 windows: 交叉编译aarch64 windows
+- x86_64 windows: 交叉编译aarch64 windows
 - x86_64 linux：交叉编译aarch64 windows
 - aarch64 macos: 交叉编译x86_64 macos
 
 编译完成后提交{os}-{arch}-{version}的artifact，共6个
-### 上传
-此处使用buckyos.ai的身份，将编译后的二进制分别打成buckyos pkg，上传到buckyos.ai的OOD上 (问题：打包的过程不应该自动上传，而是在CI测试通过后走自动发布到nightly的逻辑）
 
-在6个构建容器上，执行以下步骤：
-1. 下载{os}-{arch}-{version}的artifact
-2. 从OOD上下载与OOD版本一致的linux-amd64-bucky-cli工具
-3. 准备好buckyos.ai的身份
-4. 根据新的version，准备好对应包的pkg_meta.json文件
-5. 调用buckycli pack_pkg命令，打包app
-~~6. 调用buckycli pub_pkg命令，上传app到OOD~~
-
-
+### CI自动测试
+这里应该有个步骤，使用编译出的rootfs进行自动化测试
+x86_64 windows， x86_64 linux，aarch64 macos可以使用github action的容器。其他平台可能要考虑虚拟机+self-hosted容器的实现
 
 ### 制作安装包
 
@@ -62,6 +54,17 @@
 4. 添加当前编译出的最新pkg的pkg_meta到本地的meta db
 5. 构造正确的 /bin 目录，要用bucky-cli工具基于已经添加信息的meta-db进行本地安装 （此时得到了目标rootfs）
 6. 调用各个平台的安装包制作工具，制作对应的安装包
+
+### 上传
+此处使用buckyos.ai的身份，将编译后的二进制分别打成buckyos pkg，上传到buckyos.ai的OOD上 (问题：打包的过程不应该自动上传，而是在CI测试通过后走自动发布到nightly的逻辑）
+
+在6个构建容器上，执行以下步骤：
+1. 下载{os}-{arch}-{version}的artifact
+2. 从OOD上下载与OOD版本一致的linux-amd64-bucky-cli工具
+3. 准备好buckyos.ai的身份
+4. 根据新的version，准备好对应包的pkg_meta.json文件
+5. 调用buckycli pack_pkg命令，打包app
+~~6. 调用buckycli pub_pkg命令，上传app到OOD~~
 
 ### 发布到nightly-channel
 1. 更新安装包到buckyos.ai ood的/opt/www 目录
