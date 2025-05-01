@@ -16,6 +16,7 @@
 
 
 由于inno和nsis都不支持aarch64平台，考虑使用msi作为windows安装包
+GPT推荐了 微软的官方WiX Toolset来制作安装包，我们的安装包的UI不会很复杂，就是几个选项。配置复杂度放到我们自己的初始化向导里。
 目前使用whitebox packaging制作dmg安装包，但还没有支持的action，考虑自制action或换用其他的dmg制作工具
 ## CI整体步骤
 以下步骤除非特别标注，都会在github action容器内进行
