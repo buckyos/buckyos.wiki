@@ -37,3 +37,4 @@ pkg应该被安装到默认env，并创建符号链接到rootfs/bin
 
 目前代码存在的问题：
 pkg的实际安装路径为{env}/pkgs/pkg_nameA/$meta_obj_id，$meta_obj_id中包括":"，而windows系统不支持在路径中使用":"
+https://github.com/buckyos/buckyos/issues/100
