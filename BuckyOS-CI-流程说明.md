@@ -26,7 +26,8 @@ pkg(package的缩写）特指buckyos体系里的PackageSystem体系下的pkg. bu
 `GPT推荐了 微软的官方WiX Toolset来制作安装包`，我们的安装包的UI不会很复杂，就是几个选项。配置复杂度放到我们自己的初始化向导里。
 
 目前使用whitebox packaging制作dmg安装包，但还没有支持的action，考虑自制action或换用其他的dmg制作工具
-## CI整体步骤
+
+## Step1 Build
 以下步骤除非特别标注，都会在github action容器内进行
 ### 编译 (build)
 在以下平台上进行编译：
@@ -50,7 +51,10 @@ pkg(package的缩写）特指buckyos体系里的PackageSystem体系下的pkg. bu
 
 build后运行make_deb.py就可以得到一个测试安装包
 
-### 在标准分布式测试环境完成所有自动化测试
+## Step2 Test
+
+`在标准分布式测试环境完成所有自动化测试`
+
 标准分布式测试环境构造了本机+3个虚拟机的典型分布式环境（该环境也在开发阶段呗广泛使用），随后在该环境运行一系列标准测试。
 该步骤的基本流程
 
@@ -68,6 +72,14 @@ def run_all_test():
 ```
 由于目前标准分布式环境基于multipass构建，因此我们暂时只支持linux-x86平台
 TODO: 能否在GitAction里完成上述流程?
+
+## Step3 Publish
+
+进入Publish阶段，很多步骤都需要使用私钥。因此可能不适合在GitAction中运行。
+目前的git repo中会包含这一步的所有脚本，但不会包含私钥。
+
+### 总览
+
 
 ### 制作安装包
 
