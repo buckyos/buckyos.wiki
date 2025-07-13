@@ -78,7 +78,14 @@ TODO: 能否在GitAction里完成上述流程?
 进入Publish阶段，很多步骤都需要使用私钥。因此可能不适合在GitAction中运行。
 目前的git repo中会包含这一步的所有脚本，但不会包含私钥。
 
-### 总览
+### Publish的流程总览
+- 通过指定的build version得到所有的 rootfs artifact ({os}-{arch}-{version})
+- 从rootfs/bin 中提取出pkg原始文件，并且平铺到一个目录中 ($version_buckyos_pkgs),改目录下的文件夹看起来类似 nightly-linux-x86-node_daemon
+- 对pkg的meta信息进行必要的处理
+- 构建正式的buckyos pkg, 包括打包和签名，放入 $version_buckyos_pkgs_result目录
+- 基于正式的buckyos pkg, 构建各个平台的标准安装包。此时这些标准安装包里携带了比外网环境版本更新的pkg
+- 标准安装包的灰度测试通过后，将$version_buckyos_pkgs_result里的pkgs发布到buckyos官方 repo
+- 在发布到buckyos 官方 repo之前，还要确认是否需要更新正式环境的SN和buckyos官方 zone
 
 
 ### 制作安装包
