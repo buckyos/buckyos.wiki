@@ -78,47 +78,33 @@ TODO: 能否在GitAction里完成上述流程?
 进入Publish阶段，很多步骤都需要使用私钥。因此可能不适合在GitAction中运行。
 目前的git repo中会包含这一步的所有脚本，但不会包含私钥。
 
-### Publish的流程总览
-- 通过指定的build version得到所有的 rootfs artifact ({os}-{arch}-{version})
-- 从rootfs/bin 中提取出pkg原始文件，并且平铺到一个目录中 ($version_buckyos_pkgs),改目录下的文件夹看起来类似 nightly-linux-x86-node_daemon
+### Publish的流程总览 
+- 通过指定的build version得到所有的 rootfs artifact ({os}-{arch}-{version})，
+- 从rootfs/bin 中提取出pkg原始文件，并且平铺到一个目录中 ($version_buckyos_pkgs),该目录下的文件夹看起来类似 nightly-linux-x86-node_daemon
+- 下载所有default app的pkg,并放入$version_buckyos_pkgs
 - 对pkg的meta信息进行必要的处理
 - 构建正式的buckyos pkg, 包括打包和签名，放入 $version_buckyos_pkgs_result目录
-- 基于正式的buckyos pkg, 构建各个平台的标准安装包。此时这些标准安装包里携带了比外网环境版本更新的pkg
+- 从buckyos.ai官方 repo下载meta_db,并将签名后的所有pkg_meta信息插入meta_db,将修改后的meta_db放入$version_buckyos_pkgs_result根目录
+- 基于$version_buckyos_pkgs_result, 构建各个平台的标准安装包。此时这些标准安装包里携带了比外网环境版本更新的pkg
+- Upload $version_buckyos_pkgs_result，成为一个artifact
 - 标准安装包的灰度测试通过后，将$version_buckyos_pkgs_result里的pkgs发布到buckyos官方 repo
 - 在发布到buckyos 官方 repo之前，还要确认是否需要更新正式环境的SN和buckyos官方 zone
 
+TODO:需要根据上述流程，编写必要的脚本文件。
 
-### 制作安装包
+### 制作标准安装包 (make_official_deb.py)
 
-制作安装包依赖一个固定的，收集了所有服务的已打包pkg的目录(rootfs with pkg?)
+标准安装包依赖一个固定的，收集了已打包pkg的目录($version_buckyos_pkgs_result)
 
 本步骤与上传步骤相互独立
 由于安装包是平台相关的，在以下三个平台上
 - x64_64 windows：打出x86_64的安装包 （包括aarch64?）
 - x86_64 linux：打出x86_64和aarch64的deb
 - aarch64 macos: 打出aarch64和x86_64的dmg
+
 执行以下步骤：
-1. 下载{os}-{arch}-{version}的artifact
-2. 从OOD上下载当前最新的meta db文件到本地
-3. 从OOD上下载对应平台的bucky-cli工具（这个rootfs里有，按道理是兼容的）
-4. 添加当前编译出的最新pkg的pkg_meta到本地的meta db
-5. 构造正确的 /bin 目录，要用bucky-cli工具基于已经添加信息的meta-db进行本地安装 （此时得到了目标rootfs）
-6. 调用各个平台的安装包制作工具，制作对应的安装包
-
-### 上传
-此处使用buckyos.ai的身份，将编译后的二进制分别打成buckyos pkg，上传到buckyos.ai的OOD上 (问题：打包的过程不应该自动上传，而是在CI测试通过后走自动发布到nightly的逻辑）
-
-在6个构建容器上，执行以下步骤：
-1. 下载{os}-{arch}-{version}的artifact
-2. 从OOD上下载与OOD版本一致的linux-amd64-bucky-cli工具
-3. 准备好buckyos.ai的身份
-4. 根据新的version，准备好对应包的pkg_meta.json文件
-5. 调用buckycli pack_pkg命令，打包app
-~~6. 调用buckycli pub_pkg命令，上传app到OOD~~
-
-### 发布到nightly-channel
-1. 更新安装包到buckyos.ai ood的/opt/www 目录
-2. 基于待发布版本的rootfs with pkg 目录 ，发布所有的pkg到buckyos.ai's repo-server
-3. 发布后进行必要的测试。要注意的是考虑到循环依赖问题，buckyos.ai的repo-server不使用自动更新，如果有需要应手动更新相关服务的版本。
+1. 下载($version_buckyos_pkgs_result)
+2. 构造正确的 /bin 目录，需要从$version_buckyos_pkgs_result提出出正确的 pkg和已经整合了所有最新版本pkg_meta的meta db
+3. 调用各个平台的安装包制作工具，制作对应的安装包
 
 
