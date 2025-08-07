@@ -23,4 +23,6 @@ appid-userid.web3.buckyos.ai 访问
 
 ### ComfyUI
 
+### n8n
+
 
