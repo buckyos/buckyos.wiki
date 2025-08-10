@@ -80,21 +80,19 @@ TODO: 能否在GitAction里完成上述流程?
 
 ### Publish的流程总览 
 - 通过指定的build version得到所有的 rootfs artifact ({os}-{arch}-{version})，
-- 从rootfs/bin 中提取出pkg原始文件，并且平铺到一个目录中 ($version_buckyos_pkgs),该目录下的文件夹看起来类似 nightly-linux-x86-node_daemon
-- 下载所有default app的pkg,并放入$version_buckyos_pkgs
+- 从rootfs/bin 中提取出bin目录下的各个pkg的原始文件
 - 对pkg的meta信息进行必要的处理
-- 构建正式的buckyos pkg, 包括打包和签名，放入 $version_buckyos_pkgs_result目录
-- 从buckyos.ai官方 repo下载meta_db,并将签名后的所有pkg_meta信息插入meta_db,将修改后的meta_db放入$version_buckyos_pkgs_result根目录
+- 构建正式的buckyos pkg, 包括打包和签名，放入/opt/buckyosci/pack_pkgs/$version目录
+- 从buckyos.ai官方 repo下载meta_db,并将签名后的所有pkg_meta信息插入meta_db,将修改后的meta_db放入/opt/buckyosci/pack_pkgs/$version根目录
 - 基于$version_buckyos_pkgs_result, 构建各个平台的标准安装包。此时这些标准安装包里携带了比外网环境版本更新的pkg
-- Upload $version_buckyos_pkgs_result，成为一个artifact
-- 标准安装包的灰度测试通过后，将$version_buckyos_pkgs_result里的pkgs发布到buckyos官方 repo
+- 所有平台的安装包构建，都共享一个相同的prepare_rootfs流程。该流程会在tmp目录下创建即将构建的安装包里的主要文件内容
+- 标准安装包的灰度测试通过后，将/opt/buckyosci/pack_pkgs/$version里的pkgs发布到buckyos官方 repo，并触发nightly-channel的自动更新
 - 在发布到buckyos 官方 repo之前，还要确认是否需要更新正式环境的SN和buckyos官方 zone
 
-TODO:需要根据上述流程，编写必要的脚本文件。
 
 ### 制作标准安装包 (make_official_deb.py)
 
-标准安装包依赖一个固定的，收集了已打包pkg的目录($version_buckyos_pkgs_result)
+标准安装包依赖一个固定的，收集了已打包pkg的目录(/opt/buckyosci/pack_pkgs/$version)
 
 本步骤与上传步骤相互独立
 由于安装包是平台相关的，在以下三个平台上
@@ -104,7 +102,10 @@ TODO:需要根据上述流程，编写必要的脚本文件。
 
 执行以下步骤：
 1. 下载($version_buckyos_pkgs_result)
-2. 构造正确的 /bin 目录，需要从$version_buckyos_pkgs_result提出出正确的 pkg和已经整合了所有最新版本pkg_meta的meta db
-3. 调用各个平台的安装包制作工具，制作对应的安装包
+2. 构造正确的 /bin 目录，只安装node_daemon和buckycli两个pkg
+3. 构造正确的meta_db（从/opt/buckyosci/pack_pkgs/$version复制）
+4. 根据本平台需要，将预装pkg对应的t文件，使用buckycli create_chunk命令塞入安装包的ndn目录（如果是制作在线安装包可以跳过该步骤已减少体积）
+5. 预装pkg对应的文件主要有两个来源:/opt/buckyosci/pack_pkgs/$version,以及相关dapp的github release link
+5. 调用各个平台的安装包制作工具，制作对应的安装包
 
 
