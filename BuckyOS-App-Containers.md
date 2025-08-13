@@ -24,5 +24,22 @@ appid-userid.web3.buckyos.ai 访问
 ### ComfyUI
 
 ### n8n
-
-
+- config (n8n.json)
+```
+{
+    "app_id": "n8n",
+    "app_name": "n8n",
+    "version": "*",
+    "author": "n8nio",
+    "description": "This is n8n",
+    "docker_image": "docker.n8n.io/n8nio/n8n",
+    "data_mount_point": {
+        "/home/node/.n8n/" :  "n8n/data/"
+    },
+    "tcp_ports": 5678
+}
+```
+- command
+```
+buckycli app --create path_to_n8n.json
+```
