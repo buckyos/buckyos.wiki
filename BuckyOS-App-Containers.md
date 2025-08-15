@@ -36,7 +36,8 @@ appid-userid.web3.buckyos.ai 访问
     "data_mount_point": {
         "/home/node/.n8n/" :  "n8n/data/"
     },
-    "tcp_ports": 5678
+    "tcp_ports": 5678,
+    "container_param": "-e N8N_SECURE_COOKIE=false"
 }
 ```
 - command
