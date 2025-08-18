@@ -20,6 +20,25 @@ appid-userid.web3.buckyos.ai 访问
 
 ## 已经验证过的docker container
 ### HomeAssistant
+- config (home-assistant.json)
+```
+{
+    "app_id": "home-assistant",
+    "app_name": "Home Assistant",
+    "version": "*",
+    "author": "home-assistant",
+    "description": "This is home-assistant",
+    "docker_image": "homeassistant/home-assistant",
+    "data_mount_point": {
+        "/config":  "homeassistant/config/"
+    },
+    "container_param": "-v /run/dbus:/run/dbus:ro --network=host --privileged -e TZ=Asia/Shanghai"
+}
+```
+- command
+```
+buckycli app --create path_to_home-assistant.json
+```
 
 ### ComfyUI
 
