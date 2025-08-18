@@ -39,6 +39,7 @@ appid-userid.web3.buckyos.ai 访问
 ```
 buckycli app --create path_to_home-assistant.json
 ```
+然后通过ip:8123访问。
 
 ### ComfyUI
 
