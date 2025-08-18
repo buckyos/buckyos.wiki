@@ -35,6 +35,8 @@ appid-userid.web3.buckyos.ai 访问
     "container_param": "-v /run/dbus:/run/dbus:ro --network=host --privileged -e TZ=Asia/Shanghai"
 }
 ```
+-e TZ=Asia/Shanghai设置具体时区，按需修改。
+
 - command
 ```
 buckycli app --create path_to_home-assistant.json
