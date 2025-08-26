@@ -32,10 +32,9 @@ appid-userid.web3.buckyos.ai 访问
     "data_mount_point": {
         "/config":  "homeassistant/config/"
     },
-    "container_param": "-v /run/dbus:/run/dbus:ro --network=host --privileged -e TZ=Asia/Shanghai"
+    "container_param": "-v /run/dbus:/run/dbus:ro -v /etc/localtime:/etc/localtime:ro --network=host --privileged"
 }
 ```
--e TZ=Asia/Shanghai设置具体时区，按需修改。
 
 - command
 ```
@@ -58,8 +57,10 @@ buckycli app --create path_to_home-assistant.json
     "data_mount_point": {
         "/home/node/.n8n/" :  "n8n/data/"
     },
-    "tcp_ports": 5678,
-    "container_param": "-e N8N_SECURE_COOKIE=false"
+    "tcp_ports": {
+        "www": 80
+    },
+    "container_param": "-e N8N_SECURE_COOKIE=false -e N8N_PORT=80"
 }
 ```
 - command
