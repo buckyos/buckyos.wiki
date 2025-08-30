@@ -73,7 +73,7 @@ def run_all_test():
 由于目前标准分布式环境基于multipass构建，因此我们暂时只支持linux-x86平台
 TODO: 能否在GitAction里完成上述流程?
 
-## Step3 Publish
+## Step3 制作安装包
 
 进入Publish阶段，很多步骤都需要使用私钥。因此可能不适合在GitAction中运行。
 目前的git repo中会包含这一步的所有脚本，但不会包含私钥。
@@ -107,7 +107,7 @@ TODO: 能否在GitAction里完成上述流程?
 5. 调用各个平台的安装包制作工具，制作对应的安装包
 
 
-### Publish (激活自动升级)
+### Step4 Publish (激活自动升级)
 - 标准安装包的灰度测试通过后，将/opt/buckyosci/pack_pkgs/$version里的pkgs发布到buckyos官方 repo，并触发nightly-channel的自动更新
 - 在发布到buckyos 官方 repo之前，还要确认是否需要更新正式环境的SN和buckyos官方 zone
 - 注意publish过程有两部，第一步是upload所有的pkg(包括pkg_meta和pkg chunk),第二步是将所有已经upload的pkg，合并到buckyos.ai的meta_index_db中
