@@ -11,7 +11,8 @@
 ## 打包
 - buckyos-filebrowser工程里提供了一个公共的build_dapp脚本，可做参考
 - 将编译结果按平台放入不同的目录，并在目录中放入正确的pkg_meta.json
-- 调用buckycli工具进行打包，打包结果会放入pkg_out目录
+- 调用buckycli工具进行打包，打包结果会放入pkg_out目录, 如果dapp是默认dapp,那么buckyos 的安装包制作会依赖该目录
 
 ## 发布
-- 调用buckycli工具，将pkg_out目录下的所有pkg都发布到自己的repo
+- 调用`buckycli --pub_app $pkg_out`，将pkg_out目录下的所有pkg都立刻发布到自己的repo
+- 和buckyos的发布不同，上述命令同时爆包含了Pkg构造和index发布
