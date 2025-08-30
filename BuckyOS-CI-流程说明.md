@@ -107,7 +107,7 @@ TODO: 能否在GitAction里完成上述流程?
 5. 调用各个平台的安装包制作工具，制作对应的安装包
 
 
-### Step4 Publish (激活自动升级)
+## Step4 Publish (激活自动升级)
 - 标准安装包的灰度测试通过后，将/opt/buckyosci/pack_pkgs/$version里的pkgs发布到buckyos官方 repo，并触发nightly-channel的自动更新
 - 在发布到buckyos 官方 repo之前，还要确认是否需要更新正式环境的SN和buckyos官方 zone
 - 注意publish过程有两部，第一步是upload所有的pkg(包括pkg_meta和pkg chunk),第二步是将所有已经upload的pkg，合并到buckyos.ai的meta_index_db中
