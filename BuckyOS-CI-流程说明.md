@@ -111,7 +111,7 @@ TODO: 能否在GitAction里完成上述流程?
 - 标准安装包的灰度测试通过后，将/opt/buckyosci/pack_pkgs/$version里的pkgs发布到buckyos官方 repo，并触发nightly-channel的自动更新
 - 在发布到buckyos 官方 repo之前，还要确认是否需要更新正式环境的SN和buckyos官方 zone
 - 注意publish过程有两部，第一步是upload所有的pkg(包括pkg_meta和pkg chunk),第二步是将所有已经upload的pkg，合并到buckyos.ai的meta_index_db中
-- 使用 `buckycli --pub_pkgs` 发布pkg(会发布目录下的所有pkg)，此时发布的pkg会保存进入待发布列表
+- 使用 `buckycli --pub_pkg $packed_dir` 发布pkg(会发布目录下的所有pkg)，此时发布的pkg会保存进入待发布列表
 - 使用 `buckycli --pub_index` 让新的meta_index_db生效，会包含所有的待发布的的pkg meta
 
 
