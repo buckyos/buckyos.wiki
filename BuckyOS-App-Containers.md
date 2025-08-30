@@ -67,3 +67,6 @@ buckycli app --create path_to_home-assistant.json
 ```
 buckycli app --create path_to_n8n.json
 ```
+
+### seafile 
+https://cloud.seafile.com/published/seafile-manual-cn.md
