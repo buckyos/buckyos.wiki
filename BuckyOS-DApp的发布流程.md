@@ -8,7 +8,7 @@
 - 构建linux-amd64和linux-aarch64两个平台的docker镜像。
 - 如果是sytem-app,还需要构建所有平台的可执行文件
 
-## 打包
+## 打包（pack_pkgs)
 - buckyos-filebrowser工程里提供了一个公共的build_dapp脚本，可做参考
 - 将编译结果按平台放入不同的目录，并在目录中放入正确的pkg_meta.json
 - 调用buckycli工具进行打包，打包结果会放入pkg_out目录, 如果dapp是默认dapp,那么buckyos 的安装包制作会依赖该目录
