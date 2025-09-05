@@ -32,6 +32,7 @@ appid-userid.web3.buckyos.ai 访问
     "data_mount_point": {
         "/config":  "homeassistant/config/"
     },
+    "tcp_ports":{"www":8123},
     "container_param": "-v /run/dbus:/run/dbus:ro -v /etc/localtime:/etc/localtime:ro --network=host --privileged"
 }
 ```
