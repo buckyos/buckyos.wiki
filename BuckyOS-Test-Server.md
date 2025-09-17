@@ -9,11 +9,13 @@
 version|string|形如x.y.z+buildyymmdd的semver式版本号
 os|string|"windows", "linux", "apple"
 arch|string|"amd64", "arm64"
-tested|bool|标志是否测试通过
-published|bool|表示是否上传到buckyos的官方repo仓库
-packed|bool|表示是否打成安装包
+tested|integer|标志是否测试通过
+published|integer|表示是否上传到buckyos的官方repo仓库
+packed|integer|表示是否打成安装包
 url|string|记录artifacts的url。该url当前有90天的有效期
 commit|string|记录版本对应的commit sha
+
+*integer类型的标志位，0表示未设置，-1表示操作失败。1表示操作成功
 
 test server的查询是公开的，写入则需要预分配的身份私钥
 
